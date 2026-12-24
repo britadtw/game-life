@@ -40,4 +40,5 @@ jobs:
             --restart=always \
             -p 3510:3000 \
             -e DATABASE_URL="${{secrets.DATABASE_URL}}" \
+            -e ADMIN_PASSWORD="${{secrets.ADMIN_PASSWORD}}" \
             "${{env.DOCKER_IMAGE}}:${{env.VERSION}}.${{env.TAG_VERSION}}"
