@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin-auth";
 import { dayStartUtc, weeklyPeriodStartUtc } from "@/lib/period";
 import { RewardType, TaskType } from "@prisma/client";
 
@@ -47,6 +48,7 @@ function parseTaskType(value: FormDataEntryValue | null): TaskType {
 }
 
 export async function createPerson(formData: FormData) {
+  await requireAdmin();
   const name = parseString(formData.get("name"), "name");
 
   await prisma.person.create({
@@ -58,6 +60,7 @@ export async function createPerson(formData: FormData) {
 }
 
 export async function createGoal(formData: FormData) {
+  await requireAdmin();
   const title = parseString(formData.get("title"), "title");
   const assigneeId = parseString(formData.get("assigneeId"), "assigneeId");
   const startAt = parseDateOnly(formData.get("startAt"));
@@ -96,6 +99,7 @@ export async function createGoal(formData: FormData) {
 }
 
 export async function updateGoal(formData: FormData) {
+  await requireAdmin();
   const goalId = parseString(formData.get("goalId"), "goalId");
   const title = parseString(formData.get("title"), "title");
   const assigneeId = parseString(formData.get("assigneeId"), "assigneeId");
@@ -126,6 +130,7 @@ export async function updateGoal(formData: FormData) {
 }
 
 export async function deleteGoal(formData: FormData) {
+  await requireAdmin();
   const goalId = parseString(formData.get("goalId"), "goalId");
 
   await prisma.goal.delete({
@@ -137,6 +142,7 @@ export async function deleteGoal(formData: FormData) {
 }
 
 export async function createTask(formData: FormData) {
+  await requireAdmin();
   const goalId = parseString(formData.get("goalId"), "goalId");
   const title = parseString(formData.get("title"), "title");
   const taskType = parseTaskType(formData.get("type"));
@@ -160,6 +166,7 @@ export async function createTask(formData: FormData) {
 }
 
 export async function updateTask(formData: FormData) {
+  await requireAdmin();
   const taskId = parseString(formData.get("taskId"), "taskId");
   const goalId = parseString(formData.get("goalId"), "goalId");
   const title = parseString(formData.get("title"), "title");
@@ -186,6 +193,7 @@ export async function updateTask(formData: FormData) {
 }
 
 export async function deleteTask(formData: FormData) {
+  await requireAdmin();
   const taskId = parseString(formData.get("taskId"), "taskId");
 
   await prisma.task.update({
@@ -199,6 +207,7 @@ export async function deleteTask(formData: FormData) {
 }
 
 export async function createPointReward(formData: FormData) {
+  await requireAdmin();
   const goalId = parseString(formData.get("goalId"), "goalId");
   const title = parseString(formData.get("title"), "title");
   const thresholdPoints = parseIntField(formData.get("thresholdPoints"), "thresholdPoints");
@@ -221,6 +230,7 @@ export async function createPointReward(formData: FormData) {
 }
 
 export async function updateReward(formData: FormData) {
+  await requireAdmin();
   const rewardId = parseString(formData.get("rewardId"), "rewardId");
   const title = parseString(formData.get("title"), "title");
   const type = parseString(formData.get("type"), "type");
@@ -250,6 +260,7 @@ export async function updateReward(formData: FormData) {
 }
 
 export async function deleteReward(formData: FormData) {
+  await requireAdmin();
   const rewardId = parseString(formData.get("rewardId"), "rewardId");
 
   const deleted = await prisma.reward.deleteMany({
@@ -270,6 +281,7 @@ export async function deleteReward(formData: FormData) {
 }
 
 export async function completeTask(formData: FormData) {
+  await requireAdmin();
   const taskId = parseString(formData.get("taskId"), "taskId");
 
   const task = await prisma.task.findUnique({
@@ -310,6 +322,7 @@ export async function completeTask(formData: FormData) {
 }
 
 export async function completeGoal(formData: FormData) {
+  await requireAdmin();
   const goalId = parseString(formData.get("goalId"), "goalId");
 
   await prisma.goal.updateMany({
@@ -322,6 +335,7 @@ export async function completeGoal(formData: FormData) {
 }
 
 export async function backfillTaskCompletion(formData: FormData) {
+  await requireAdmin();
   const taskId = parseString(formData.get("taskId"), "taskId");
   const dateStr = parseString(formData.get("date"), "date");
   const action = formData.get("action")?.toString() ?? "complete";
